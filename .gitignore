@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.python-version
+
+# Environment & secrets
+.env
+.env.*
+
+# Tooling / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Flask
+instance/

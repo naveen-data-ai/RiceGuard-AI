@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="RiceGuard AI screens photos of rice leaves for Leaf Smut, Brown Spot and Bacterial Leaf Blight in seconds, with a clear confidence score.">
+  <meta name="theme-color" content="#052e1b">
+  <title>RiceGuard AI · Rice Leaf Disease Detection</title>
+
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="preload" as="image" href="{{ url_for('static', filename='images/rice-field-hero.jpg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#scanner">Skip to the leaf scanner</a>
+
+  <!-- Full-screen rice field backdrop -->
+  <div class="page-bg" aria-hidden="true">
+    <div class="page-bg__image"></div>
+    <div class="page-bg__overlay"></div>
+    <div class="page-bg__glow page-bg__glow--a"></div>
+    <div class="page-bg__glow page-bg__glow--b"></div>
+    <div class="page-bg__grain"></div>
+  </div>
+
+  <!-- Slow drifting leaf silhouettes -->
+  <div class="leaf-drift" aria-hidden="true">
+    <svg class="leaf-drift__item leaf-drift__item--1" viewBox="0 0 64 64" fill="none">
+      <path d="M52 10C30 11 16 21 16 37c0 5 2 9 5 12 3-11 9-19 20-25-9 7-14 16-17 27 3 1 6 2 9 2 17 0 24-18 19-43Z" fill="currentColor"/>
+      <path d="M10 56c7-3 13-7 19-13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <svg class="leaf-drift__item leaf-drift__item--2" viewBox="0 0 64 64" fill="none">
+      <path d="M52 10C30 11 16 21 16 37c0 5 2 9 5 12 3-11 9-19 20-25-9 7-14 16-17 27 3 1 6 2 9 2 17 0 24-18 19-43Z" fill="currentColor"/>
+      <path d="M10 56c7-3 13-7 19-13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <svg class="leaf-drift__item leaf-drift__item--3" viewBox="0 0 64 64" fill="none">
+      <path d="M52 10C30 11 16 21 16 37c0 5 2 9 5 12 3-11 9-19 20-25-9 7-14 16-17 27 3 1 6 2 9 2 17 0 24-18 19-43Z" fill="currentColor"/>
+      <path d="M10 56c7-3 13-7 19-13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top" aria-label="RiceGuard AI — back to top">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" focusable="false">
+            <path d="M26 5.4C15.2 6 8.6 10.7 8.6 18.3c0 2.1.7 3.9 1.9 5.2 1.3-4.7 4.2-8.2 8.9-10.9-3.8 3.3-6.1 6.8-7.2 11.3 1 .4 2.1.6 3.2.6 7.6.1 11.1-7.7 10.6-19.1Z" fill="currentColor"/>
+            <path d="M6 26.6c3-1.6 5.6-3.5 7.9-5.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand__name">RiceGuard<span>AI</span></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#scanner">Scanner</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#diseases">Diseases</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <a class="btn btn--glass btn--sm site-header__cta" href="#scanner">
+        <span>Scan a leaf</span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ================= HERO + SCANNER ================= -->
+    <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <p class="eyebrow reveal"><span class="eyebrow__dot"></span>AI-powered rice leaf health</p>
+        <h1 class="hero__title reveal reveal--d1" id="hero-title">
+          Protect every leaf.<br>
+          <span class="text-gradient">Secure every harvest.</span>
+        </h1>
+        <p class="hero__lead reveal reveal--d2">
+          Upload a photo of a rice leaf and let our deep-learning model screen it for three common
+          diseases in seconds — with a clear confidence score you can understand at a glance.
+        </p>
+        <div class="hero__actions reveal reveal--d3">
+          <a class="btn btn--primary" href="#scanner">
+            <span>Scan your leaf</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn--glass" href="#how-it-works">See how it works</a>
+        </div>
+
+        <dl class="hero__stats reveal reveal--d4">
+          <div class="stat">
+            <dt>3</dt>
+            <dd>Common diseases screened</dd>
+          </div>
+          <div class="stat">
+            <dt>&lt; 2s</dt>
+            <dd>Typical analysis time</dd>
+          </div>
+          <div class="stat">
+            <dt>0</dt>
+            <dd>Photos kept on our server</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero__panel reveal reveal--d2">
+        <section class="scanner glass-card" id="scanner" aria-labelledby="scanner-title">
+          <header class="scanner__header">
+            <div>
+              <p class="scanner__kicker">Leaf health scanner</p>
+              <h2 class="scanner__title" id="scanner-title">Check your rice leaf</h2>
+            </div>
+            <span class="scanner__status" id="modelStatus" data-state="checking" role="status">
+              <span class="scanner__status-dot" aria-hidden="true"></span>
+              <span id="modelStatusText">Connecting…</span>
+            </span>
+          </header>
+
+          <div class="scanner__stage">
+            <!-- 1 · Upload -->
+            <div class="dropzone" id="dropzone" role="button" tabindex="0"
+                 aria-label="Upload a rice leaf photo. JPG, PNG or WEBP, up to 8 megabytes."
+                 aria-describedby="dropzoneHint">
+              <div class="dropzone__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4 15.5v2.2A2.3 2.3 0 0 0 6.3 20h11.4a2.3 2.3 0 0 0 2.3-2.3v-2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <p class="dropzone__title">Drop your leaf photo here</p>
+              <p class="dropzone__text">or <span class="dropzone__browse">browse your files</span></p>
+              <p class="dropzone__formats" id="dropzoneHint">JPG, PNG or WEBP · up to 8 MB</p>
+              <ul class="dropzone__tips" aria-hidden="true">
+                <li>Natural daylight</li>
+                <li>One leaf, in focus</li>
+                <li>Fill the frame</li>
+              </ul>
+            </div>
+            <input class="visually-hidden" type="file" id="fileInput" tabindex="-1" aria-hidden="true"
+                   accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+
+            <!-- Inline error message -->
+            <div class="alert" id="errorAlert" role="alert" hidden>
+              <svg class="alert__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <path d="M12 8.5v4.6M12 16.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M10.3 4.4 3.2 17a2 2 0 0 0 1.7 3h14.2a2 2 0 0 0 1.7-3L13.7 4.4a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+              <p class="alert__message" id="errorMessage"></p>
+              <button class="alert__close" id="errorClose" type="button" aria-label="Dismiss message">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+
+            <!-- 2 · Preview -->
+            <div class="preview" id="previewPanel" hidden>
+              <div class="preview__frame">
+                <img class="preview__image" id="previewImage" alt="Preview of the rice leaf you selected">
+                <div class="preview__corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <div class="preview__beam" aria-hidden="true"></div>
+                <span class="preview__badge" id="previewBadge">Ready to analyze</span>
+              </div>
+
+              <div class="preview__meta">
+                <div class="preview__file">
+                  <p class="preview__name" id="fileName">leaf.jpg</p>
+                  <p class="preview__size" id="fileSize">0 KB</p>
+                </div>
+                <button class="text-btn" id="changeBtn" type="button">Change photo</button>
+              </div>
+
+              <button class="btn btn--primary btn--block" id="analyzeBtn" type="button">
+                <span>Analyze leaf</span>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <path d="M11 3.5 12.7 8l4.5 1.7-4.5 1.7L11 15.9 9.3 11.4 4.8 9.7 9.3 8 11 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="m18 14 .8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14Z" fill="currentColor"/>
+                </svg>
+              </button>
+
+              <div class="analyzing" id="analyzingPanel" hidden>
+                <div class="analyzing__spinner" aria-hidden="true"></div>
+                <div class="analyzing__copy">
+                  <p class="analyzing__title" id="analyzingTitle">Examining your leaf…</p>
+                  <p class="analyzing__step" id="analyzingStep">Preparing the image</p>
+                </div>
+                <div class="analyzing__bar" aria-hidden="true"><span id="analyzingBarFill"></span></div>
+              </div>
+            </div>
+
+            <!-- 3 · Result -->
+            <div class="result" id="resultPanel" tabindex="-1" hidden aria-live="polite">
+              <div class="result__top">
+                <div class="result__identity">
+                  <img class="result__thumb" id="resultThumb" alt="The rice leaf that was analyzed">
+                  <div class="result__headline">
+                    <p class="result__label">Most likely finding</p>
+                    <h3 class="result__disease" id="resultDisease">—</h3>
+                    <span class="chip" id="resultCategory">—</span>
+                  </div>
+                </div>
+
+                <div class="result__gauge" id="resultGauge" role="img" aria-label="Prediction confidence">
+                  <svg class="gauge" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                    <defs>
+                      <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#b9f6ca"/>
+                        <stop offset="55%" stop-color="#34d399"/>
+                        <stop offset="100%" stop-color="#f5c56b"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="gauge__track" cx="60" cy="60" r="52"/>
+                    <circle class="gauge__value" id="gaugeValue" cx="60" cy="60" r="52" pathLength="100"/>
+                  </svg>
+                  <div class="result__score" aria-hidden="true">
+                    <span class="result__score-number"><span id="confidenceValue">0</span><small>%</small></span>
+                    <span class="result__score-label">confidence</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="result__low-confidence" id="lowConfidenceNote" hidden>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M12 11v5M12 7.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <p>The model is not fully certain about this photo. For a clearer result, try a sharp close-up of a single leaf in natural daylight.</p>
+              </div>
+
+              <p class="result__summary" id="resultSummary"></p>
+
+              <div class="result__block">
+                <h4 class="result__block-title">Other possibilities</h4>
+                <div class="alternatives" id="alternativesList"></div>
+              </div>
+
+              <details class="result__details" id="resultDetails">
+                <summary class="result__details-summary">
+                  <span id="resultDetailsLabel">Learn more about this disease</span>
+                  <svg class="result__details-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </summary>
+                <div class="result__details-body">
+                  <p class="result__pathogen" id="resultPathogen"></p>
+                  <h5>Common signs</h5>
+                  <ul class="result__list" id="resultSymptoms"></ul>
+                  <h5>What you can do</h5>
+                  <ul class="result__list" id="resultAdvisory"></ul>
+                </div>
+              </details>
+
+              <div class="result__actions">
+                <button class="btn btn--primary btn--block" id="scanAgainBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Scan another leaf</span>
+                </button>
+              </div>
+              <p class="result__disclaimer" id="resultDisclaimer"></p>
+            </div>
+          </div>
+
+          <footer class="scanner__footer">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <rect x="5" y="10.5" width="14" height="9.5" rx="2.4" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span>Your photo is analyzed instantly and never stored.</span>
+          </footer>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================= HIGHLIGHTS ================= -->
+    <section class="highlights container" aria-label="Why use RiceGuard AI">
+      <article class="highlight glass-card reveal">
+        <span class="highlight__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M13 2.8 4.6 13.4h6.2L10.4 21l8.9-11.1h-6.5L13 2.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </span>
+        <h3>Instant screening</h3>
+        <p>Get an answer in about a second, right in your browser — no sign-up and no waiting.</p>
+      </article>
+      <article class="highlight glass-card reveal reveal--d1">
+        <span class="highlight__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M4.5 15.5a7.5 7.5 0 1 1 15 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="m12 15.5 3.7-4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor"/></svg>
+        </span>
+        <h3>Confidence you can read</h3>
+        <p>Every scan shows a clear confidence score, plus the two runner-up possibilities.</p>
+      </article>
+      <article class="highlight glass-card reveal reveal--d2">
+        <span class="highlight__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M19.5 4.5C11.4 5 6.5 8.5 6.5 14.2c0 1.6.5 3 1.4 4 1-3.5 3.2-6.2 6.8-8.3-2.9 2.5-4.7 5.2-5.5 8.6.8.3 1.6.5 2.5.5 5.8.1 8.6-5.8 7.8-14.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 20.5c1.7-.8 3.1-1.8 4.4-2.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <h3>Three key diseases</h3>
+        <p>Trained to recognise Leaf Smut, Brown Spot and Bacterial Leaf Blight on rice leaves.</p>
+      </article>
+      <article class="highlight glass-card reveal reveal--d3">
+        <span class="highlight__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 3.2 5 6v5.4c0 4.3 2.9 7.6 7 9.4 4.1-1.8 7-5.1 7-9.4V6l-7-2.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.2 2.1 2.1 3.9-4.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <h3>Private by design</h3>
+        <p>Photos are processed in a temporary file that is deleted straight after analysis.</p>
+      </article>
+    </section>
+
+    <!-- ================= HOW IT WORKS ================= -->
+    <section class="section container" id="how-it-works" aria-labelledby="how-title">
+      <header class="section__header reveal">
+        <p class="eyebrow"><span class="eyebrow__line"></span>Simple by design<span class="eyebrow__line eyebrow__line--right"></span></p>
+        <h2 class="section__title" id="how-title">From leaf to insight in <span class="text-gradient">three easy steps</span></h2>
+        <p class="section__lead">No app installs, no accounts. All you need is a clear photo of a rice leaf.</p>
+      </header>
+
+      <ol class="steps">
+        <li class="step glass-card reveal">
+          <span class="step__number" aria-hidden="true">01</span>
+          <span class="step__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M4 8.2A2.2 2.2 0 0 1 6.2 6h1.6l1.1-1.7h6.2L16.2 6h1.6A2.2 2.2 0 0 1 20 8.2v8.6a2.2 2.2 0 0 1-2.2 2.2H6.2A2.2 2.2 0 0 1 4 16.8V8.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.3" r="3.3" stroke="currentColor" stroke-width="1.8"/></svg>
+          </span>
+          <h3 class="step__title">Capture a clear photo</h3>
+          <p class="step__text">Photograph a single rice leaf in natural daylight. Keep it sharp and let the leaf fill most of the frame.</p>
+        </li>
+        <li class="step glass-card reveal reveal--d1">
+          <span class="step__number" aria-hidden="true">02</span>
+          <span class="step__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 15.5V4.5m0 0L7.8 8.7M12 4.5l4.2 4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15v2.3A2.2 2.2 0 0 0 6.7 19.5h10.6a2.2 2.2 0 0 0 2.2-2.2V15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          </span>
+          <h3 class="step__title">Upload it here</h3>
+          <p class="step__text">Drag and drop the photo into the scanner or browse your device. JPG, PNG and WEBP images up to 8 MB are supported.</p>
+        </li>
+        <li class="step glass-card reveal reveal--d2">
+          <span class="step__number" aria-hidden="true">03</span>
+          <span class="step__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M11 3.5 12.7 8l4.5 1.7-4.5 1.7L11 15.9 9.3 11.4 4.8 9.7 9.3 8 11 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m18 14 .8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14Z" fill="currentColor"/><path d="m5.5 17 .5 1.4 1.4.5-1.4.5L5.5 21l-.5-1.6-1.4-.5 1.4-.5.5-1.4Z" fill="currentColor"/></svg>
+          </span>
+          <h3 class="step__title">Read your result</h3>
+          <p class="step__text">Our AI compares the leaf against three common diseases and shows the most likely finding with a confidence score.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= FIELD BAND ================= -->
+    <section class="container" aria-label="Rice field">
+      <div class="field-band glass-card reveal">
+        <img class="field-band__image" src="{{ url_for('static', filename='images/rice-ears.jpg') }}"
+             alt="Close-up of ripening rice ears in a sunlit field" loading="lazy" width="1920" height="1440">
+        <div class="field-band__overlay" aria-hidden="true"></div>
+        <div class="field-band__content">
+          <blockquote class="field-band__quote">
+            <p>“Healthy leaves today, a stronger harvest tomorrow.”</p>
+            <footer>Early detection is the simplest form of crop protection.</footer>
+          </blockquote>
+          <div class="field-band__chips" aria-label="Diseases screened">
+            <span class="mini-chip">Leaf Smut</span>
+            <span class="mini-chip">Brown Spot</span>
+            <span class="mini-chip">Bacterial Leaf Blight</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DISEASES ================= -->
+    <section class="section container" id="diseases" aria-labelledby="diseases-title">
+      <header class="section__header reveal">
+        <p class="eyebrow"><span class="eyebrow__line"></span>Know what to look for<span class="eyebrow__line eyebrow__line--right"></span></p>
+        <h2 class="section__title" id="diseases-title">Three common rice leaf diseases, <span class="text-gradient">one quick scan</span></h2>
+        <p class="section__lead">RiceGuard AI is trained to recognise these three conditions. Here is what each one typically looks like in the field.</p>
+      </header>
+
+      <div class="disease-grid">
+        <article class="disease-card disease-card--smut glass-card reveal">
+          <div class="disease-card__top">
+            <span class="disease-card__icon disease-card__icon--fungal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                <circle cx="8" cy="9" r="1.7" fill="currentColor"/><circle cx="14" cy="6.5" r="1.3" fill="currentColor"/>
+                <circle cx="16" cy="11.5" r="1.9" fill="currentColor"/><circle cx="10.5" cy="14.5" r="1.4" fill="currentColor"/>
+                <circle cx="15" cy="17.5" r="1.2" fill="currentColor"/><circle cx="6.8" cy="16" r="1" fill="currentColor"/>
+                <path d="M19.5 4.2C11.6 5 6.8 8.4 6.8 14c0 1.5.5 2.8 1.3 3.8 1-3.3 3.1-5.9 6.5-7.9-2.7 2.4-4.5 5-5.3 8.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
+              </svg>
+            </span>
+            <span class="chip chip--fungal">Fungal</span>
+          </div>
+          <h3 class="disease-card__name">Leaf Smut</h3>
+          <p class="disease-card__pathogen">Entyloma oryzae</p>
+          <p class="disease-card__text">Small, raised black pustules on the leaf blade, usually appearing late in the season. It is the mildest of the three, but still worth catching early.</p>
+          <ul class="disease-card__signs">
+            <li>Raised dark spots scattered over the leaf</li>
+            <li>Spots that merge into irregular patches</li>
+            <li>Most visible on older leaves, late in the season</li>
+          </ul>
+        </article>
+
+        <article class="disease-card disease-card--spot glass-card reveal reveal--d1">
+          <div class="disease-card__top">
+            <span class="disease-card__icon disease-card__icon--fungal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                <ellipse cx="9" cy="9.5" rx="3.4" ry="2.7" transform="rotate(-18 9 9.5)" stroke="currentColor" stroke-width="1.6"/>
+                <ellipse cx="15.6" cy="15.8" rx="2.6" ry="2" transform="rotate(14 15.6 15.8)" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="9" cy="9.5" r="1.1" fill="currentColor"/><circle cx="15.6" cy="15.8" r=".9" fill="currentColor"/>
+                <circle cx="17" cy="6.8" r="1.3" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="6.6" cy="17" r="1" fill="currentColor" opacity=".6"/>
+              </svg>
+            </span>
+            <span class="chip chip--fungal">Fungal</span>
+          </div>
+          <h3 class="disease-card__name">Brown Spot</h3>
+          <p class="disease-card__pathogen">Bipolaris oryzae</p>
+          <p class="disease-card__text">Oval brown lesions, often with a grey centre and a yellow halo. It frequently signals nutrient-poor soil and can weaken seedlings and grains.</p>
+          <ul class="disease-card__signs">
+            <li>Oval brown spots with a grey centre and yellow halo</li>
+            <li>Spots on seedlings and older leaves; leaves may dry up</li>
+            <li>Dark, discoloured grains in heavy infections</li>
+          </ul>
+        </article>
+
+        <article class="disease-card disease-card--blight glass-card reveal reveal--d2">
+          <div class="disease-card__top">
+            <span class="disease-card__icon disease-card__icon--bacterial" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                <path d="M5 18.5c4.2-1.2 6.5-4.4 7.2-9.6.2-1.3.3-2.5.2-3.7M9.6 19.4c4.4-.6 7.5-3.4 8.8-8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M14.2 13.6c1.7.2 3.2-.3 4.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="17.4" cy="7.4" r="1.4" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="13.4" cy="4.8" r=".9" fill="currentColor" opacity=".65"/>
+              </svg>
+            </span>
+            <span class="chip chip--bacterial">Bacterial</span>
+          </div>
+          <h3 class="disease-card__name">Bacterial Leaf Blight</h3>
+          <p class="disease-card__pathogen">Xanthomonas oryzae pv. oryzae</p>
+          <p class="disease-card__text">Pale, water-soaked stripes spread along the leaf edges and can wilt the blade. Warm, humid and flooded fields favour this destructive disease.</p>
+          <ul class="disease-card__signs">
+            <li>Water-soaked yellow stripes from the tip or margins</li>
+            <li>Leaves turning pale, curling and drying as it spreads</li>
+            <li>Milky bacterial ooze on cut leaves in the morning</li>
+          </ul>
+        </article>
+      </div>
+
+      <p class="diseases__note reveal">
+        RiceGuard AI does not diagnose nutrient deficiencies, pest damage or other diseases.
+        When in doubt, ask your local agricultural extension officer.
+      </p>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section container" id="faq" aria-labelledby="faq-title">
+      <div class="faq-layout">
+        <header class="section__header section__header--left reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>Good to know</p>
+          <h2 class="section__title" id="faq-title">Questions, <span class="text-gradient">answered</span></h2>
+          <p class="section__lead">A few things worth knowing before you scan your first leaf.</p>
+        </header>
+
+        <div class="faq-list reveal reveal--d1">
+          <details class="faq-item glass-card" open>
+            <summary>
+              <span>How accurate is the result?</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="faq-item__body">
+              <p>Every scan shows the model's confidence for its top match. The model was trained on a small set of real rice leaf photos, so blur, glare or unusual backgrounds can lower accuracy. Treat the result as a screening hint and confirm it with an expert before treating a crop.</p>
+            </div>
+          </details>
+          <details class="faq-item glass-card">
+            <summary>
+              <span>What happens to my photo?</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="faq-item__body">
+              <p>It is used only for this analysis. The preview stays in your browser, and the copy sent to our server is saved to a temporary file, analyzed, and deleted immediately afterwards. Photos are never shown publicly or kept for later.</p>
+            </div>
+          </details>
+          <details class="faq-item glass-card">
+            <summary>
+              <span>What makes a good photo?</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="faq-item__body">
+              <p>Use one leaf, natural daylight and a steady hand. Keep the leaf in sharp focus and let it fill most of the frame. Avoid flash, heavy shadows, cluttered backgrounds and colour filters.</p>
+            </div>
+          </details>
+          <details class="faq-item glass-card">
+            <summary>
+              <span>Which diseases can it detect?</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="faq-item__body">
+              <p>Leaf Smut, Brown Spot and Bacterial Leaf Blight. The model always chooses the closest match among these three, so a different problem — such as a nutrient deficiency or pest damage — may be misread as one of them.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__top glass-card">
+        <div class="site-footer__brand">
+          <a class="brand" href="#top" aria-label="RiceGuard AI — back to top">
+            <span class="brand__mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" focusable="false">
+                <path d="M26 5.4C15.2 6 8.6 10.7 8.6 18.3c0 2.1.7 3.9 1.9 5.2 1.3-4.7 4.2-8.2 8.9-10.9-3.8 3.3-6.1 6.8-7.2 11.3 1 .4 2.1.6 3.2.6 7.6.1 11.1-7.7 10.6-19.1Z" fill="currentColor"/>
+                <path d="M6 26.6c3-1.6 5.6-3.5 7.9-5.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="brand__name">RiceGuard<span>AI</span></span>
+          </a>
+          <p>AI-powered rice leaf screening for faster, more confident crop care.</p>
+        </div>
+        <nav class="site-footer__nav" aria-label="Footer navigation">
+          <a href="#scanner">Scanner</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#diseases">Diseases</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+
+      <div class="site-footer__bottom">
+        <p class="site-footer__disclaimer">RiceGuard AI is a screening aid, not a laboratory diagnosis. Always confirm findings with a qualified agronomist before treating a crop.</p>
+        <p class="site-footer__credits">
+          Field photography:
+          <a href="https://commons.wikimedia.org/wiki/File:Ubud_Rice_Fields_(177188131).jpeg" target="_blank" rel="noopener noreferrer">Stefan Kiehn Rosell</a> (CC BY 3.0) and
+          <a href="https://commons.wikimedia.org/wiki/File:Carnaroli_rice_field_with_Gustiamo.jpg" target="_blank" rel="noopener noreferrer">GustiamoBeatrice</a> (CC BY-SA 4.0), via Wikimedia Commons.
+        </p>
+        <p class="site-footer__copy">© <span id="year">2026</span> RiceGuard AI · Built with Flask &amp; TensorFlow.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
