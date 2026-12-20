@@ -54,6 +54,8 @@ os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")  # CPU inference is plenty h
 # identical outputs).  The standard kernels are used by default; set
 # TF_ENABLE_ONEDNN_OPTS=1 in the environment to opt back in.
 os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
+os.environ.setdefault("TF_NUM_INTRAOP_THREADS", "1")
+os.environ.setdefault("TF_NUM_INTEROP_THREADS", "1")
 
 from flask import Flask, Response, jsonify, render_template, request
 from flask.typing import ResponseReturnValue
@@ -223,6 +225,8 @@ class ModelService:
         # Warm-up call: traces the inference graph once at startup so the very
         # first user request is fast, and surfaces any runtime problem early.
         warmup = np.zeros((1, IMG_SIZE[0], IMG_SIZE[1], 3), dtype=np.float32)
+
+        
         warmup_out = model.predict(warmup, verbose=0)
         if tuple(warmup_out.shape) != (1, len(CLASS_NAMES)):
             raise RuntimeError(
@@ -378,7 +382,7 @@ class ModelService:
             raise RuntimeError("Model is not loaded.")
 
         with self._lock:
-            raw = model.predict(batch, verbose=0)
+            raw = model(batch, training=False).numpy()
 
         probabilities = np.asarray(raw, dtype=np.float64).reshape(-1)
         if probabilities.size != len(CLASS_NAMES) or not np.all(np.isfinite(probabilities)):
